@@ -1,0 +1,257 @@
+<!DOCTYPE html> 
+<html> 
+<head>  
+<title>Advanced To Do List</title> 
+ 
+<style> 
+    body{ 
+        font-family: Arial, sans-serif; 
+        background: linear-gradient(135deg,#6a11cb,#2575fc); 
+        height:100vh; 
+        margin:0; 
+        display:flex; 
+        justify-content:center; 
+        align-items:center; 
+        color:white; 
+    } 
+ 
+    .container{ 
+        width:420px; 
+        background:white; 
+        color:black; 
+        padding:25px; 
+        border-radius:20px; 
+        box-shadow:0 0 20px rgba(0,0,0,0.3); 
+    } 
+ 
+    h2{ 
+        text-align:center; 
+        margin:0; 
+        font-size:28px; 
+        color:#4a00e0; 
+        font-weight:bold; 
+    } 
+ 
+    #taskInput{ 
+        width:70%; 
+        padding:10px; 
+        border:2px solid #4a00e0; 
+        border-radius:10px; 
+        font-size:16px; 
+    } 
+ 
+    #addBtn{ 
+        padding:10px 15px; 
+        border:none; 
+        background:#4a00e0; 
+        color:white; 
+        font-weight:bold; 
+        border-radius:10px; 
+        cursor:pointer; 
+        font-size:16px; 
+    } 
+ 
+    #searchInput, #filter{ 
+        width:100%; 
+        padding:8px; 
+        margin-top:10px; 
+        border-radius:10px; 
+        border:2px solid #4a00e0; 
+        font-size:15px; 
+    } 
+ 
+    ul{ 
+        margin-top:20px; 
+        padding:0; 
+        list-style:none; 
+        max-height:250px; 
+        overflow-y:auto; 
+    } 
+ 
+    li{ 
+        background:#ecebA; 
+        padding:10px; 
+        margin-bottom:12px; 
+        border-radius:10px; 
+        display:flex; 
+        justify-content:space-between; 
+        align-items:center; 
+        font-size:17px; 
+    } 
+ 
+    .completed{ 
+        text-decoration:line-through; 
+        opacity:0.6; 
+    } 
+ 
+    .btns button{ 
+        padding:5px 8px; 
+        border:none; 
+        font-size:12px; 
+        border-radius:6px; 
+        cursor:pointer; 
+        font-weight:bold; 
+    } 
+ 
+    .edit{ 
+        background:#00e676; 
+        color:black; 
+    } 
+ 
+    .done{ 
+        background:#Aea00; 
+        color:black; 
+    } 
+ 
+    .del{ 
+        background:#A1744; 
+        color:white; 
+    } 
+ 
+    #deleteAll{ 
+        width:100%; 
+        margin-top:10px; 
+        padding:10px; 
+        background:#A1744; 
+        color:white; 
+        font-size:16px; 
+        border:none; 
+        border-radius:10px; 
+        cursor:pointer; 
+        font-weight:bold; 
+    } 
+ 
+    #count{ 
+        margin-top:10px; 
+        font-weight:bold; 
+        text-align:center; 
+        color:#4a00e0; 
+    } 
+</style> 
+ 
+</head> 
+<body> 
+ 
+<div class="container"> 
+    <h2> To-Do List</h2> 
+ 
+    <input type="text" id="taskInput" placeholder="Enter task…"> 
+    <button id="addBtn">Add</button> 
+ 
+    <input type="text" id="searchInput" placeholder="Search tasks…"> 
+ 
+    <select id="filter"> 
+        <option value="all">All Tasks</option> 
+        <option value="completed">Completed</option> 
+        <option value="pending">Pending</option> 
+    </select> 
+ 
+    <p id="count">Total Tasks: 0</p> 
+ 
+    <ul id="taskList"></ul> 
+ 
+    <button id="deleteAll">Delete All</button> 
+</div> 
+ 
+<script> 
+    let taskInput = document.getElementById("taskInput"); 
+    let addBtn = document.getElementById("addBtn"); 
+    let taskList = document.getElementById("taskList"); 
+    let count = document.getElementById("count"); 
+    let searchInput = document.getElementById("searchInput"); 
+    let filter = document.getElementById("filter"); 
+    let deleteAll = document.getElementById("deleteAll"); 
+ 
+    addBtn.onclick = function(){ 
+        let task = taskInput.value.trim(); 
+        if(task === "") return; 
+ 
+        let li = document.createElement("li"); 
+ 
+        let span = document.createElement("span"); 
+        span.innerHTML = task; 
+ 
+        let btnBox = document.createElement("div"); 
+        btnBox.className = "btns"; 
+ 
+        let editBtn = document.createElement("button"); 
+        editBtn.className = "edit"; 
+        editBtn.innerHTML = "Edit"; 
+ 
+        let doneBtn = document.createElement("button"); 
+        doneBtn.className = "done"; 
+        doneBtn.innerHTML = "Done"; 
+ 
+        let delBtn = document.createElement("button"); 
+        delBtn.className = "del"; 
+        delBtn.innerHTML = "Delete"; 
+ 
+        editBtn.onclick = function(){ 
+            let newText = prompt("Edit task:", span.innerHTML); 
+            if(newText){ 
+                span.innerHTML = newText; 
+            } 
+        }; 
+ 
+        doneBtn.onclick = function(){ 
+            span.classList.toggle("completed"); 
+        }; 
+ 
+        delBtn.onclick = function(){ 
+            li.remove(); 
+            updateCount(); 
+        }; 
+ 
+        btnBox.appendChild(editBtn); 
+        btnBox.appendChild(doneBtn); 
+        btnBox.appendChild(delBtn); 
+ 
+        li.appendChild(span); 
+        li.appendChild(btnBox); 
+ 
+        taskList.appendChild(li); 
+ 
+        taskInput.value = ""; 
+        updateCount(); 
+    }; 
+ 
+    function updateCount(){ 
+        count.innerHTML = "Total Tasks: " + taskList.children.length; 
+    } 
+ 
+    deleteAll.onclick = function(){ 
+        taskList.innerHTML = ""; 
+        updateCount(); 
+    }; 
+ 
+    searchInput.onkeyup = function(){ 
+        let searchValue = searchInput.value.toLowerCase(); 
+        let tasks = taskList.getElementsByTagName("li"); 
+        for(let task of tasks){ 
+            let text = task.innerText.toLowerCase(); 
+            task.style.display = text.includes(searchValue) ? "" : "none"; 
+        } 
+    }; 
+ 
+    filter.onchange = function(){ 
+        let value = filter.value; 
+        let tasks = taskList.getElementsByTagName("li"); 
+ 
+        for(let task of tasks){ 
+            let isCompleted = task.querySelector("span").classList.contains("completed"); 
+ 
+            if(value === "all"){ 
+                task.style.display = ""; 
+            } else if(value === "completed" && isCompleted){ 
+                task.style.display = ""; 
+            } else if(value === "pending" && !isCompleted){ 
+                task.style.display = ""; 
+            } else { 
+                task.style.display = "none"; 
+            } 
+        } 
+    }; 
+</script> 
+ 
+</body> 
+</html>
